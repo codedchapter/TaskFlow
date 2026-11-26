@@ -3,6 +3,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Task, TaskStatus, TaskPriority } from '@/lib/api'
+import { Calendar, Flag } from 'lucide-react'
 
 type KanbanCardProps = {
   task: Task
@@ -37,7 +38,7 @@ export default function KanbanCard({ task, onStatusChange }: KanbanCardProps) {
       <div className="flex items-start justify-between gap-2">
         <h4 className="font-semibold text-sm flex-1">{task.title}</h4>
         <span className="text-xs" title={`${task.priority} priority`}>
-          {getPriorityBadge(task.priority)}
+          {getPriorityIcon(task.priority)}
         </span>
       </div>
       {task.description && (
@@ -45,7 +46,7 @@ export default function KanbanCard({ task, onStatusChange }: KanbanCardProps) {
       )}
       {task.due_date && (
         <p
-          className={`mt-2 text-xs ${
+          className={`mt-2 text-xs flex items-center ${
             formatDueDate(task.due_date) === 'Overdue'
               ? 'text-rose-500 font-medium'
               : formatDueDate(task.due_date) === 'Today'
@@ -53,23 +54,24 @@ export default function KanbanCard({ task, onStatusChange }: KanbanCardProps) {
               : 'text-foreground/50'
           }`}
         >
-          📅 {formatDueDate(task.due_date)}
+          <Calendar size={12} className="mr-1" />
+          {formatDueDate(task.due_date)}
         </p>
       )}
     </div>
   )
 }
 
-function getPriorityBadge(priority: TaskPriority): string {
+function getPriorityIcon(priority: TaskPriority) {
   switch (priority) {
     case 'high':
-      return '🔴'
+      return <Flag size={14} className="text-rose-500 fill-rose-500" />
     case 'medium':
-      return '🟡'
+      return <Flag size={14} className="text-amber-500 fill-amber-500" />
     case 'low':
-      return '🔵'
+      return <Flag size={14} className="text-blue-500 fill-blue-500" />
     default:
-      return '🟡'
+      return <Flag size={14} className="text-amber-500 fill-amber-500" />
   }
 }
 
