@@ -11,6 +11,7 @@ import KanbanBoard from "@/components/kanban/KanbanBoard";
 import TaskList from "@/components/tasks/TaskList";
 import CreateTaskForm from "@/components/tasks/CreateTaskForm";
 import { List, Columns, Plus, Trash2, LogOut, ArrowLeft } from "lucide-react";
+import { useWebSocket } from '@/hooks/useWebSocket'
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -27,6 +28,29 @@ export default function DashboardPage() {
   );
   const [viewMode, setViewMode] = useState<"list" | "kanban">("list");
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
+
+
+// Inside DashboardPage component:
+const lastEvent = useWebSocket()
+
+// Add this useEffect to react to WebSocket events
+useEffect(() => {
+  if (!lastEvent) return
+
+  const token = auth.getToken()
+  if (!token) return
+
+  // Just re-fetch tasks whenever ANY change happens
+  // (Simple approach - we can optimize later)
+  const refreshTasks = async () => {
+    const data = showTrash
+      ? await api.getTrashTasks(token)
+      : await api.getTasks(token, filterStatus || undefined, selectedProjectId ?? undefined)
+    setTasks(data)
+  }
+
+  refreshTasks()
+}, [lastEvent])
 
   // 3. FETCH PROJECTS (Only runs ONCE on mount)
   useEffect(() => {
