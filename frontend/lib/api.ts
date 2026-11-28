@@ -36,12 +36,31 @@ export const api = {
     return handleResponse<{ access_token: string; token_type: string }>(response)
   },
 
-  async getTasks(token: string, status?: string) {
-    const url = status
-      ? `${API_BASE}/tasks/?status=${status}`
-      : `${API_BASE}/tasks/`
+      async getTasks(
+    token: string,
+    status?: string,
+    project_id?: number,
+    skip: number = 0,
+    limit: number = 10
+  ) {
+    const params = new URLSearchParams()
+    if (status) params.append('status', status)
+
+    if (project_id !== undefined && project_id !== null) {
+      params.append('project_id', project_id.toString())
+    }
+
+    params.append('skip', skip.toString())
+    params.append('limit', limit.toString())
+
+    const queryString = params.toString()
+    const url = `${API_BASE}/tasks/?${queryString}`
+
     const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
     })
     return handleResponse<Task[]>(response)
   },
